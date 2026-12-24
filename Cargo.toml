@@ -1,0 +1,32 @@
+[package]
+name = "proxy_feature_scan"
+version = "0.1.0"
+edition = "2024"
+description = "Fails a data job when an ordinary column is too closely tied to a declared protected column."
+license = "Apache-2.0"
+repository = "https://github.com/ai-university-aiu/proxy-feature-scan"
+
+[lib]
+name = "proxy_feature_scan"
+path = "src/lib.rs"
+
+[[bin]]
+name = "proxy_feature_scan"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+futures = { version = "0.3", default-features = false, features = ["std"], optional = true }
+object_store = { version = "0.13", default-features = false, features = ["aws", "gcp", "azure"], optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tokio = { version = "1", features = ["rt"], optional = true }
+
+[dev-dependencies]
+jsonschema = { version = "0.67", default-features = false }
+proptest = "1"
+
+[features]
+cloud_storage = ["dep:object_store", "dep:tokio", "dep:futures"]

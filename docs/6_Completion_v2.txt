@@ -1,0 +1,61 @@
+6_Completion_v2.txt
+
+Repository: proxy-feature-scan - Version 2 - 2026-12-24
+
+COMPLETION
+
+Version 0.1.0 is built: the commands check, rank, hash, and explain, three JSON schemas, ten conformance cases, and an optional cloud_storage feature.
+
+MEASURED RESULTS
+
+All results come from one Linux machine.
+
+• cargo test with default features: 26 tests, all passed.
+
+• cargo test with all features and EMULATOR_TESTS=1: 32 tests, all passed, of which 3 are storage emulator tests.
+
+• Without EMULATOR_TESTS=1 those 3 print a skip note and test nothing.
+
+• cargo clippy with all targets, with and without all features: no warnings.
+
+• Comment coverage, checked by a script written for this build: no code line without a comment above it in src and tests.
+
+HOW TESTS WERE WRITTEN
+
+The first 24 tests of the default build were written against empty stand-in functions and seen to fail, except one that passed by accident on the crash message and was tightened and seen to fail.
+
+The three cloud adapter tests were seen to fail before the adapter was written.
+
+The two tests for the postal code flaw and the header names were seen to fail before the fix.
+
+The conformance cases were recorded from the finished program and then checked by hand, so they were not written first.
+
+The three emulator tests were written after the adapter, and one first failed because of how the test uploaded its files.
+
+CLOUD EMULATOR COVERAGE
+
+• Amazon form (s3://) against moto: read and write passed.
+
+• Azure form (abfss://) against Azurite: read and write passed through its blob endpoint, in the short address form only.
+
+• Google form (gs://) against fake-gcs-server: reading passed.
+
+• Google writing: not tested, because the local look-alikes do not accept the storage library's upload.
+
+• Real clouds: never contacted, so no cloud is claimed as supported.
+
+NOT BUILT OR NOT TESTED
+
+• Parquet and JSON tables, client libraries for other languages, and a web service.
+
+• macOS and Windows.
+
+• Speed and memory use near the size limits were not measured.
+
+• Writing to standard output that is closed, and the internal error code four, have no test.
+
+• The faircode source was not read, as the Definition records.
+
+PRIOR ART BEFORE FIRST PUSH
+
+The recheck recorded in the Definition was made on 2026-12-24, the day of the first release of this code.

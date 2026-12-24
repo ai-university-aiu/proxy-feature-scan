@@ -1,0 +1,97 @@
+Proxy Feature Scan: A Reproducible Gate For Proxy Columns In Tabular Data, Version 0.1.0
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+Founder: D. R. Dison (https://www.linkedin.com/in/d-r-dison)
+
+ABSTRACT
+
+A proxy feature is an ordinary column, such as a postal code, that is statistically tied to a protected trait, so that a model can learn the trait even after the trait's column is deleted.
+
+This paper announces proxy_feature_scan version 0.1.0, a small command-line program and Rust library that scores every column of a table against declared protected columns, writes a report tied to the data by a hash and holding no cell values, and fails the job when a column is over a written maximum or cannot be measured.
+
+The statistics are well known and are not new here, and the contribution is the gate around them.
+
+A high score is not proof of unfairness, and a passing scan does not show that data or a model is fair.
+
+INTRODUCTION AND PROBLEM
+
+A hiring table may hold no column for ethnic group and still hold a postal code that follows ethnic group closely.
+
+Deleting the protected column does not remove that tie.
+
+A check before training can show it, provided that a person says which columns are protected and how strong a tie is too strong.
+
+RELATED WORK
+
+On 2026-12-24 the package page of faircode version 2.0.0 described a command-line dataset profiler that records a hash of its input, offers optional proxy hints based on a chi-squared test, and fails a job on a low representation score, and the page documented no maximum or exit code for proxy hints.
+
+Its source repository was not reachable, so that reading rests on the package page alone.
+
+FairLens and insurance-fairness are Python libraries that report proxy candidates, and their pages, as read, documented no command-line gate.
+
+The search was limited, so this paper does not claim that no other such gate exists.
+
+DESIGN
+
+A person declares the protected columns in one file and writes a policy in another.
+
+Two measures are offered: Cramer's V with the Bergsma bias correction, and mutual information reduced by the amount expected by chance and divided by the smaller entropy, where entropy is the average number of bits needed to name a value.
+
+Numbers are split into equal-size bins by rank, and numbers with more than 20 distinct values are also scored as labels, with the higher score used.
+
+Categories with fewer than 5 rows are pooled by default, and a column with more than 20 percent of its rows pooled is reported as not measurable, which fails the gate.
+
+This rule exists because a column with a different value in every row would otherwise appear to be a perfect proxy.
+
+An exception needs a written reason, which is copied into the report.
+
+Nothing is sampled at random, so the same inputs give the same report bytes.
+
+A FLAW FOUND WHILE BUILDING
+
+A postal code with many values and only a few rows each cannot be scored as labels.
+
+The first design then judged it on ranges of numbers alone, and on a planted example, where neighbouring codes belonged to different groups, the ranges showed almost nothing although each code decided the group.
+
+In a test table of 90 rows with 30 codes the binned score was 0.100504, under a maximum of 0.3.
+
+The program now reports such a column as not measurable unless a person declares that the column is a quantity.
+
+EVALUATION
+
+All tables used in testing are synthetic and describe no real person.
+
+On a table of 60 rows where a two-valued postal code matches a two-valued group exactly, the corrected Cramer's V is 1.0 and the normalized mutual information is 0.987978, and a column built without reference to the group scores 0.0.
+
+The test suite holds 26 tests in the default build and 32 with cloud support and the storage emulator tests switched on, and all passed on one Linux machine.
+
+Ten recorded cases are replayed byte for byte.
+
+These tests show that the program behaves as designed, and they are not a study of how often real proxies are found or how often false alarms occur.
+
+LIMITATIONS
+
+Columns are tested one at a time, so a proxy made of several columns together is not found.
+
+Pooling can hide a tie that lives only in very small groups.
+
+The maximum is a human judgment.
+
+Model outputs are not examined.
+
+A table without a header line would have its first row treated as column names and printed.
+
+Reading and writing of Amazon and Azure addresses, and reading of Google addresses, were tested only against local emulators, Google writing was not tested, and no real cloud was contacted.
+
+Speed on large tables was not measured, and only Linux was tested.
+
+AVAILABILITY
+
+The source is at https://github.com/ai-university-aiu/proxy-feature-scan under the Apache-2.0 licence.
+
+CONCLUSION
+
+The tool makes one question answerable before training and leaves its judgment to people: does any column stand in, on its own, for a trait that the model must not use.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).
