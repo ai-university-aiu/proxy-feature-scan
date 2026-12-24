@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.1.0",
+  "verdict": "fail",
+  "table_sha256": "sha256:388dd693f54a7ff55fff70e7e0f2fc6ee2fdcbe57224a585cd4496f02f4694d0",
+  "protected_sha256": "sha256:262acfd884327e7cf9c16a9d52ec302fd5193f9c160a5ad9874a7ba434970f49",
+  "policy_sha256": "sha256:6017e353182de85e6f250436675838a7a976d17c06c0a81a1a235c55d318df6a",
+  "row_count": 60,
+  "column_count": 2,
+  "settings": {
+    "measure": "cramers_v",
+    "maximum_association": 0.3,
+    "bin_count": 10,
+    "minimum_category_rows": 5,
+    "maximum_pooled_fraction": 0.2,
+    "minimum_row_count": 30,
+    "column_types": {},
+    "declared_bin_edges": {
+      "score": [
+        25.0
+      ]
+    },
+    "random_sampling": false
+  },
+  "protected_columns": [
+    "group"
+  ],
+  "excluded_columns": [],
+  "associations": [
+    {
+      "feature": "score",
+      "protected_column": "group",
+      "value": 1.0,
+      "mutual_information_bits": 1.0,
+      "status": "over_policy",
+      "rank": 1,
+      "view": "declared_edges",
+      "unmeasured_views": [],
+      "rows_used": 60,
+      "rows_missing_protected": 0,
+      "reason": null
+    }
+  ],
+  "unused_exceptions": [],
+  "summary": {
+    "over_policy": 1,
+    "not_measurable": 0,
+    "excepted": 0,
+    "within_policy": 0
+  },
+  "warnings": [],
+  "limitations": [
+    "Association is not proof of unfairness, and a person must judge each finding.",
+    "A passing scan does not show that the data or any model is fair.",
+    "Columns are tested one at a time, so a proxy made of several columns together is not found.",
+    "Only the declared protected columns were checked, and model outputs were not looked at."
+  ]
+}

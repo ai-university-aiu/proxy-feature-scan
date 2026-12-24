@@ -1,0 +1,41 @@
+7_Demonstration_v2.txt
+
+Repository: proxy-feature-scan - Version 2 - 2026-12-24
+
+DEMONSTRATION
+
+This is the plan for showing the tool.
+
+The automated tests cover each step's exit code on synthetic data, and the steps have not been performed before an audience.
+
+All demonstration data is synthetic, made by a written rule, and describes no real person.
+
+THE STORY
+
+A synthetic hiring table has columns postal_code, years_experience, test_score, and ethnic_group, with group labels that are invented.
+
+The postal_code values are built to follow ethnic_group closely, and the other columns are built without reference to it.
+
+STEPS
+
+• Run proxy_feature_scan hash on the table to show the fingerprint of the data.
+
+• Run proxy_feature_scan rank to show the strongest ties.
+
+• Run proxy_feature_scan check with a maximum of 0.3 and show that it exits 1 and names postal_code.
+
+• Run proxy_feature_scan explain for postal_code.
+
+• Add an exception with a written reason and show that the gate passes while the reason stays in the report.
+
+• Delete the ethnic_group column and show that the tool exits 2 instead of passing.
+
+WHAT THE AUDIENCE MUST BE TOLD
+
+A high score is not proof of unfairness.
+
+A passing scan does not show that the data or a model is fair.
+
+SUCCESS
+
+A newcomer can repeat the steps from the README and get the same exit codes.

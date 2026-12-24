@@ -1,0 +1,157 @@
+3_Pseudocode_v2.txt
+
+Repository: proxy-feature-scan - Version 2 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the algorithms in English Readable Code (ERC), a formal notation of structured English sentences that can be translated into code.
+
+It is a stand-alone specification, so it carries no Purpose clauses.
+
+Define a function called command_line_run with parameter arguments that performs the following operations:
+
+Parse arguments into a command, and if they cannot be parsed, then return exit code two to the calling function.
+
+Call the function named for the command and store the result in outcome.
+
+If outcome is an error, then print its message without cell values and return its exit code to the calling function.
+
+Return the exit code held in outcome to the calling function.
+
+End the function definition.
+
+Define a function called gate_run_check with parameters settings that performs the following operations:
+
+Call the function location_refuse_overwrite with the output location and the input locations.
+
+Read the three input locations into table_bytes, protected_bytes, and policy_bytes, each within its size limit.
+
+Call the function configuration_parse_protected with protected_bytes and store the result in protected_columns.
+
+Call the function configuration_parse_policy with policy_bytes and store the result in policy.
+
+Call the function table_reader_read with table_bytes and store the result in table.
+
+Call the function scan_associations with parameters table, protected_columns, and policy and store the result in associations.
+
+Call the function report_build with the hashes, table, policy, and associations and store the result in report.
+
+Write the report to the output location.
+
+Print the text summary of report.
+
+If the verdict of report is fail, then return exit code one to the calling function.
+
+Return exit code zero to the calling function.
+
+End the function definition.
+
+Define a function called configuration_parse_strict with parameter bytes that performs the following operations:
+
+If any object in bytes repeats a key, then return a schema error to the calling function.
+
+Parse bytes as the expected record, refusing unknown members, and return it to the calling function.
+
+End the function definition.
+
+Define a function called table_reader_read with parameter bytes that performs the following operations:
+
+Read the header line into names.
+
+Remove a byte order mark from the names.
+
+If a name is empty, repeated, or holds a control character, then return a schema error to the calling function.
+
+For each row, do the following: If the row has a different number of fields or a field over the limit, then return an input error with the line number, and otherwise append each trimmed field to its column.
+
+Return the names and columns to the calling function.
+
+End the function definition.
+
+Define a function called column_encoding_views with parameters values, declared_type, declared_edges, bin_count that performs the following operations:
+
+If declared_type is category, then return the one category view to the calling function.
+
+If declared_type is number and a non-empty value is not a finite number, then return a schema error to the calling function.
+
+If the column is not a number column, then return the category view to the calling function.
+
+If declared_edges is given, then return the view binned by declared_edges to the calling function.
+
+If declared_type is absent and the column has twenty or fewer distinct numbers, then return the category view to the calling function.
+
+Set binned to the view binned by rank into bin_count groups.
+
+If declared_type is number, then return binned to the calling function.
+
+Mark the category view as label-like if declared_type is absent and the values are whole numbers that appear at least twice on average.
+
+Return binned and the category view to the calling function.
+
+End the function definition.
+
+Define a function called column_encoding_bin_by_rank with parameters numbers and bin_count that performs the following operations:
+
+Sort the numbers, keeping track of rows.
+
+For each run of equal numbers starting at position first, assign every row of the run the group floor of first times bin_count divided by the number of numbers.
+
+Return the groups to the calling function.
+
+End the function definition.
+
+Define a function called association_score with parameters feature_groups, protected_groups, measure, and limits that performs the following operations:
+
+Remove the rows where the protected group is missing.
+
+If the feature has one distinct group among the remaining rows, then return the score zero to the calling function.
+
+Pool the feature groups and the protected groups that have fewer rows than minimum_category_rows.
+
+If the pooled rows of either column exceed maximum_pooled_fraction of the rows, then return not measurable to the calling function.
+
+Build the table of joint counts.
+
+If the measure is cramers_v, then compute chi_squared from the counts, set phi to chi_squared divided by the row count, subtract the Bergsma correction, floor at zero, and divide by the corrected smaller dimension minus one.
+
+Otherwise, compute mutual information, subtract the chance amount, floor at zero, and divide by the smaller entropy.
+
+If a divisor is not positive, then return not measurable to the calling function.
+
+Return the score capped at one and rounded to six places, with the raw mutual information, to the calling function.
+
+End the function definition.
+
+Define a function called scan_associations with parameters table, protected_columns, and policy that performs the following operations:
+
+If any column named by the protected list or policy is not in the table, then return a schema error to the calling function.
+
+If the row count is below minimum_row_count, then return a schema error to the calling function.
+
+Take the first view of each protected column as its grouping.
+
+For each protected column, do the following: If fewer than minimum_row_count rows have a value, or the values form fewer than two groups after pooling, then return a schema error.
+
+Set features to every column that is neither protected nor excluded, and if features is empty, then return a schema error to the calling function.
+
+For each feature and each protected column, do the following: Score every view and keep the highest measurable score, preferring binned on a tie.
+
+Set the status of each pair to excepted when the policy names it, else not_measurable when no view was measurable, else over_policy when the score is greater than maximum_association, else not_measurable when a label-like view could not be scored, else within_policy.
+
+Sort the pairs with not measurable first, then by score from high to low, then by feature and protected column, and number the ranks from one.
+
+Return the pairs to the calling function.
+
+End the function definition.
+
+Define a function called report_explain with parameters report_bytes and feature that performs the following operations:
+
+Parse report_bytes strictly.
+
+Select the associations of feature, and if there are none, then report whether it is protected or excluded, or return a schema error.
+
+Print each selected association, the policy maximum, and the limitations.
+
+Return exit code zero to the calling function.
+
+End the function definition.

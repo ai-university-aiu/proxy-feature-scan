@@ -1,0 +1,1 @@
+{"schema_version": "1.0", "maximum_association": 0.3, "exceptions": [{"feature": "postcode", "protected_column": "group", "reason": "reviewed"}]}
