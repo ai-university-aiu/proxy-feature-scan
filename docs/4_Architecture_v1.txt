@@ -1,0 +1,71 @@
+4_Architecture_v1.txt
+
+Repository: proxy-feature-scan - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+One Rust crate named proxy_feature_scan holds a library and a command-line program.
+
+MODULES
+
+• command_line - parses arguments and runs one command.
+
+• error_model - one error type with a kind that maps to exit codes 2, 3, and 4.
+
+• location - tells local paths from cloud addresses, reads with a size limit, and writes through a temporary file that is renamed.
+
+• cloud_storage - built only with the cloud_storage feature, reaches gs, s3, and abfss through the open source object_store library.
+
+• strict_json - refuses a JSON document that repeats a key.
+
+• configuration - reads the protected file and the policy file and refuses unknown members.
+
+• table_reader - reads the CSV table with limits and without echoing values.
+
+• column_encoding - turns a column into one or two views of groups.
+
+• association - pools rare groups and computes the two measures.
+
+• gate - checks declared names, scores every pair, sets status and rank.
+
+• report - builds, writes, reads, and prints the report.
+
+DATA FLOW
+
+Files go to location, then to configuration and table_reader, then to gate, which uses column_encoding and association, then to report.
+
+Only location and cloud_storage touch the outside world.
+
+CORE AND ADAPTERS
+
+The core has no call to any vendor library.
+
+Each cloud is reached only through cloud_storage, and each platform uses its own standard credential search, so the program never handles a secret itself.
+
+SCHEMAS AND CONFORMANCE
+
+The schemas folder holds JSON schemas for the protected file, the policy file, and the report.
+
+The conformance folder holds cases with inputs, the expected exit code, and the expected report bytes.
+
+TESTING STYLES
+
+Chicago School tests give real tables to real modules and check results.
+
+London School tests replace the outside world, such as the storage seam, with a fake and check the conversation across it.
+
+Property tests generate many synthetic tables and check rules that must always hold.
+
+DECISIONS
+
+• Counting only, with no random numbers, so no seed is needed, which replaces the seed mentioned in the proposal.
+
+• Columns are compared one at a time against each protected column, which keeps every verdict explainable.
+
+• Errors carry line and column numbers and column names, never field contents.
+
+RELIABILITY AND SECURITY
+
+The table may hold personal data, so it is held in memory only and never copied to another file.
+
+Inputs have size limits, and the output is never written over an input.

@@ -1,0 +1,159 @@
+1_Definition_v1.txt
+
+Repository: proxy-feature-scan - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of proxy_feature_scan, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+THE ESSENCE IN ONE SENTENCE
+
+proxy_feature_scan reads a table, a separately declared list of protected columns, and a written policy, measures how strongly each other column is tied to each protected column, and fails when a tie is stronger than the policy allows.
+
+A protected column holds a personal trait, such as age or ethnic group, that a model must not discriminate on.
+
+A proxy feature is an ordinary-looking column that is statistically tied to a protected column, so that a model can learn the trait indirectly even after the protected column is deleted.
+
+A gate is a check that stops an automated job when a rule is broken.
+
+THE NAMED GAP
+
+No existing free tool that this search found offers a command-line gate that takes an explicitly declared protected-column list, compares the association of every other column with every declared protected column against a written policy maximum with exceptions that need written reasons, records the input hash and the settings in a report that holds no cell values, and exits with a non-zero code when a column is over the maximum or cannot be measured.
+
+The statistics themselves are old and well known, and several libraries compute them, so they are not the gap.
+
+WHAT IT IS
+
+• A small, deterministic command-line program and library written in Rust.
+
+• A counter of how often values occur together, with no trained model and no random sampling.
+
+• A gate with a policy file, and a report file that a reviewer or auditor can keep.
+
+WHAT IT IS NOT
+
+• It does not prove that data or a model is unfair, and a clean scan does not show that a model is fair.
+
+• It does not find proxies made of several columns together.
+
+• It does not look at model outputs, labels as outcomes, or live traffic.
+
+• It does not remove, change, or repair columns.
+
+• It does not guess which columns are protected, because a person declares them.
+
+• It never prints or writes a cell value of the table.
+
+• It is not tied to any cloud and needs no account with any vendor.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same input files produce byte for byte the same report.
+
+• principle_never_pass_silently - a missing protected column, or a column that cannot be measured, is never reported as a pass.
+
+• principle_no_cell_values - reports, messages, and logs carry column names and numbers, never cell values.
+
+• principle_no_fairness_claim - every report says what a result does not show.
+
+• principle_stand_alone - the tool depends on no other tool of the family and shares no code with any of them.
+
+• principle_every_platform_equal - open source software on the user's own machines, Google Cloud Platform (GCP), Amazon Web Services (AWS), and Microsoft Azure are treated alike, and none is required.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+Data scientists who build models and auditors who must show that proxies were looked for need a check that runs before training.
+
+Today a proxy is often found only after a model has already treated groups differently.
+
+The motivating case is a hiring table with no ethnic group column in which a postal code column is closely tied to ethnic group.
+
+SUCCESS MEASURES
+
+• success_measure_planted_proxy_found - on synthetic tables with a planted proxy column, the scan fails and names that column.
+
+• success_measure_independent_column_passes - on synthetic tables where a column is independent of the protected column, that column does not exceed a maximum of 0.3.
+
+• success_measure_identical_reports - the same inputs give byte-identical reports.
+
+• success_measure_no_values_leak - no planted marker value from the test tables appears in any report or message.
+
+BOLD DEFINING DECISIONS
+
+• Decision: a person declares the protected columns in a separate file.
+
+◦ Rejected alternative: guessing protected columns by name, because a wrong guess gives a false pass.
+
+• Decision: correct the association scores for the upward bias of small and many-valued columns, and refuse to score columns that are too sparse.
+
+◦ Rejected alternative: raw scores, because an identifier column would then look like a perfect proxy.
+
+• Decision: a column that cannot be measured fails the gate unless the policy excepts it with a reason.
+
+◦ Rejected alternative: skip it with a warning, because a warning in a passing job is rarely read.
+
+• Decision: the report holds no category labels and no number bin edges taken from the data.
+
+◦ Rejected alternative: write data-derived bin edges, because they are cell values.
+
+PRIOR-ART RECORD
+
+The first pass, recorded in the proposals document, ran one search and opened three pages, and the deeper pass ran four searches and opened three pages.
+
+The recheck on 2026-12-24 ran six further searches.
+
+• Search: command line tool detect proxy variables for protected attributes CSV exit code CI gate.
+
+• Search: faircode PyPI fairness CLI proxy hints chi-squared bias scan dataset.
+
+• Search: proxy detector open source protected attribute leakage audit dataset tool 2026 github.
+
+• Search: Cramer's V mutual information sensitive feature correlation report policy threshold pre-training fairness check rust OR python package.
+
+• Search: yakew7 Fair-Code faircode SPEC.md proxy-hints chi-squared Cramer's V.
+
+• Search: proxy protected attribute scan command line fail build if association exceeds threshold data audit new release 2026 pip install.
+
+Pages opened on 2026-12-24 and what they showed.
+
+• pypi.org/project/faircode - version 2.0.0, released 2026-08-27, MIT (Massachusetts Institute of Technology) licence. It is a command-line dataset profiler for demographic representation that auto-detects demographic columns by name, writes the SHA-256 (Secure Hash Algorithm 256-bit) hash of the input file, has an opt-in proxy hints flag based on a chi-squared test (a test of whether two category columns are independent), and exits with code 1 when its representation score is below a chosen number. The page documents no policy maximum and no exit code for proxy hints.
+
+• thefaircode.xyz - case studies and concepts, with no description of a proxy gate.
+
+• pypi.org/project/insurance-fairness - version 1.2.2, released 2026-04-04, MIT licence, a Python library with proxy detection for insurance pricing, with no command line, input hash, or policy file documented.
+
+• fairlens.readthedocs.io correlations guide and github.com/synthesized-io/fairlens - BSD-3-Clause licence, a Python function that lists proxy candidates, with no command line, gate, or hash documented.
+
+• github.com/ayanpdesai-cpu/AI-Bias-and-Proxy-Auditor - a prototype that uploads a file and ranks features, with no stated licence, command line, or exit code.
+
+Pages that failed.
+
+• github.com/yakew7/Fair-Code and its specification file returned not found on 2026-12-24, so the faircode source and the meaning of its proxy hints were not read, and the claim that its proxy hints never change the exit code is UNVERIFIED.
+
+• aiethics-lab.github.io/tools/proxy-detector.html returned not found, so what the Proxy Detector does is UNVERIFIED and comes only from a search summary.
+
+• inspector.pypi.io did not load the faircode files.
+
+Verdict
+
+PARTIAL.
+
+The nearest neighbour is faircode, which already has a command line and an input hash, and offers proxy hints.
+
+The gap that remains is the declared protected list, the policy maximum with reasoned exceptions, the effect-size ranking with a bias correction, the fail-closed treatment of unmeasurable columns, and the exit code on a proxy.
+
+The Owner may prefer to offer this gate to the faircode project instead, although its source repository was not reachable.
+
+HOW THIS TOOL STANDS ALONE
+
+proxy_feature_scan needs no other tool of the family.
+
+Its report is an open JSON (JavaScript Object Notation) file with a published schema, so a person may copy it into another record by hand.
+
+CONCEPTUAL OWNER
+
+The Owner of the AIU (Artificial Intelligence University) primitives family.
+
+DEFINITION CHANGE LOG
+
+• Version 1, 2026-12-24: first version.

@@ -1,0 +1,47 @@
+5_Refinement_v1.txt
+
+Repository: proxy-feature-scan - Version 1 - 2026-12-24
+
+REFINEMENT
+
+Each behavior is written as a failing test first and then made to pass.
+
+TEST PLAN
+
+• Chicago School: planted proxy found, independent column passes, identifier column not measurable, postal code numbers scored as categories, rank binning keeps ties together, exceptions and exclusions, missing values, every exit code.
+
+• London School: the storage seam is faked to check that cloud reads and writes go to the right container and path, and that the output is not written when an input fails.
+
+• Property tests: scores stay between 0 and 1, row order does not change the report scores, renaming categories does not change scores, identical columns score near 1.
+
+• Conformance: byte-exact cases replayed through the built program.
+
+• Emulator tests: run only when EMULATOR_TESTS is 1.
+
+EDGE CASES AND THEIR HANDLING
+
+• A many-valued column such as an identifier would score as a perfect proxy without correction, so rare groups are pooled and a mostly pooled column is not measurable.
+
+• A number column that is really a label would lose its meaning in bins, so both views are scored.
+
+• A column whose link to a protected trait lies only in whether it is empty is still found, because empty is a category.
+
+• Rows missing the protected value are left out, and the report counts them.
+
+• A protected column with a rare third group is pooled, and if pooling is too large the scan stops with a schema error.
+
+KNOWN WEAKNESSES
+
+• Two or more columns that act as a proxy only together are not found.
+
+• Pooling rare groups can hide a tie that exists only inside very small groups.
+
+• A number with a non-monotone tie inside one bin can be weakened, which the category view only partly covers.
+
+• The maximum is a human judgment, and no number is right for every use.
+
+PERFORMANCE
+
+The work grows with rows times features times protected columns, plus sorting for number columns.
+
+No performance target is promised in version 0.1.0.

@@ -1,0 +1,149 @@
+2_Specification_v1.txt
+
+Repository: proxy-feature-scan - Version 1 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of proxy_feature_scan, and every requirement traces to a principle in the Definition.
+
+Priorities use the MoSCoW scale: Must have, Should have, Could have, and Won't have this time.
+
+TERMS
+
+• A CSV (comma-separated values) table is a text file with one row per line and a header line of column names.
+
+• Mutual information measures how much knowing one column tells you about another, in bits.
+
+• Cramer's V is an association score from 0 to 1 for two category columns.
+
+• A bin is a range of numbers treated as one group.
+
+• A category is one distinct value of a column.
+
+THE DATA MODEL
+
+• table - the CSV file, identified by its SHA-256 (Secure Hash Algorithm 256-bit) hash and row count.
+
+• protected_file - JSON (JavaScript Object Notation) with schema_version 1.0 and protected_columns, a non-empty list of column names with no repeats.
+
+• policy_file - JSON with schema_version 1.0, maximum_association (required, from 0 to 1), and these optional members: measure (cramers_v by default, or normalized_mutual_information), exceptions (each with feature, protected_column, and a non-empty reason), excluded_columns (each with column and a non-empty reason), column_types (column name to category or number), bin_edges (column name to a strictly increasing list of finite numbers), bin_count (2 to 100, default 10), minimum_category_rows (1 to 1000000, default 5), maximum_pooled_fraction (0 to 1, default 0.2), and minimum_row_count (2 to 1000000000, default 30).
+
+• association - feature, protected_column, value or none, status, rank, views, rows_used, rows_missing_protected, and reason when excepted.
+
+• status is one of within_policy, over_policy, not_measurable, excepted.
+
+• report - schema_version, tool_version, verdict (pass or fail), table_sha256, protected_sha256, policy_sha256, row_count, column_count, settings, protected_columns, excluded_columns, declared_bin_edges, associations, unused_exceptions, summary, and limitations.
+
+HOW A SCORE IS COMPUTED
+
+• A column is a number column when every non-empty value reads as a finite number, unless column_types says otherwise.
+
+• A column with no declared type and more than 20 distinct numbers is scored twice, once in bins and once as categories, and the higher score is used, because numbers such as postal codes are really labels.
+
+• A number column with 20 or fewer distinct values and no declared type is scored as categories.
+
+• Declared bin_edges are used when given, and otherwise the numbers are split into bin_count groups of about equal size by rank, with equal numbers always kept together.
+
+• An empty value is its own category named missing inside a feature.
+
+• Rows where the protected value is empty are left out of that protected column's scores and counted.
+
+• Categories with fewer than minimum_category_rows rows are pooled into one group.
+
+• A view is not measurable when the pooled rows are more than maximum_pooled_fraction of the rows used, or when fewer than two groups remain, except that a feature with exactly one category in the data scores zero.
+
+• Cramer's V uses the Bergsma bias correction, a published adjustment that removes the upward push of small samples and many categories.
+
+• Normalized mutual information is mutual information, minus the expected chance amount (rows minus one times columns minus one, divided by two times the row count times the natural logarithm of two), floored at zero and divided by the smaller of the two entropies, and capped at one.
+
+• Entropy is the average number of bits needed to name a value of a column.
+
+• A score is rounded to six decimal places before it is compared and written.
+
+• A feature is over_policy when its rounded score is greater than maximum_association, so a score equal to the maximum passes.
+
+FUNCTIONAL REQUIREMENTS
+
+• requirement_check_command (Must have) - proxy_feature_scan check --input T --protected P --policy Y --output R writes the report and prints a text summary.
+
+• requirement_rank_command (Must have) - proxy_feature_scan rank --input T --protected P [--policy Y] [--top N] prints the strongest associations, default 20, and exits 0.
+
+• requirement_hash_command (Must have) - proxy_feature_scan hash --input T prints sha256 followed by a colon and the hexadecimal hash.
+
+• requirement_explain_command (Must have) - proxy_feature_scan explain --report R --feature F prints what the report says about one feature.
+
+• requirement_declared_columns (Must have) - a declared protected column, exception column, excluded column, typed column, or binned column that is not in the table is a schema error.
+
+• requirement_exceptions (Must have) - an exception needs a written reason, which is copied into the report, and an exception that changed nothing is listed as unused.
+
+• requirement_limitations_text (Must have) - every report and summary states that association is not proof of unfairness, that a passing scan does not show the data or a model is fair, and that combinations of columns are not tested.
+
+• requirement_no_cell_values (Must have) - no report, summary, warning, or error holds a cell value.
+
+• requirement_locations (Must have) - input and output locations may be local paths, and, when built with the cloud_storage feature, gs://, s3://, or abfss:// addresses.
+
+• requirement_no_overwrite (Should have) - the output may not be the same location as an input.
+
+• requirement_parquet (Won't have this time) - Parquet, a column-oriented file format, is not read.
+
+• requirement_json_tables (Won't have this time) - tables are read as CSV only, and JSON is used for the protected file, the policy, and the report.
+
+• requirement_single_feature_prediction (Won't have this time) - scoring by training a small model is left out.
+
+• requirement_libraries (Won't have this time) - client libraries in other languages.
+
+EXIT CODES
+
+• 0 success.
+
+• 1 a column is over_policy or not_measurable without an exception.
+
+• 2 configuration or schema error, including a wrong command line, bad JSON, a repeated JSON key, a missing declared column, a repeated or empty header name, too few rows, or a protected column with no values.
+
+• 3 unreadable input or location, including a missing file, bytes that are not UTF-8 (the usual text encoding), a malformed CSV row, or a file over a size limit.
+
+• 4 internal error.
+
+NON-FUNCTIONAL REQUIREMENTS
+
+• Size limits: table 256 mebibytes and 2000000 rows and 2000 columns, one field 65536 bytes, protected file and policy 1 mebibyte each, report read by explain 32 mebibytes.
+
+• Deterministic output: sorted keys, no timestamps, no random numbers.
+
+• Network: none, except when a cloud address is given to a build that includes cloud_storage.
+
+• Platforms: open source software on the user's own machines, GCP, AWS, and Azure, with real cloud support claimed only after real cloud tests.
+
+• Licence: Apache-2.0, and no code shared with other tools of the family.
+
+USER STORIES
+
+• As a data scientist, I want the job to stop before training when a column stands in for a protected trait.
+
+• As an auditor, I want a report tied to the exact data by a hash, without any personal data in it.
+
+ACCEPTANCE CRITERIA
+
+• A synthetic table with a planted postal code proxy exits 1 and ranks that column first.
+
+• The same table with that column excepted with a reason exits 0 and the report carries the reason.
+
+• A table with an all-different identifier column reports it as not_measurable, not as a perfect proxy.
+
+• A missing protected column exits 2.
+
+• No marker value planted in a test table appears in any output.
+
+ASSUMPTIONS AND DEPENDENCIES
+
+• The user has the protected column in the table, or can join it in, and is allowed to use it for this check.
+
+• The data has one row per person or case.
+
+OPEN QUESTIONS FOR THE OWNER, WITH DEFAULTS TAKEN
+
+• Should a not_measurable column fail the gate? Default: yes.
+
+• Should a policy maximum be given a default? Default: no, a person must choose it.
+
+• Should this gate be offered to faircode instead? Default: build it here.
